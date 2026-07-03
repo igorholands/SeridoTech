@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e40af">
+<title>SENSIBIT — Instituto ISD</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  body { overscroll-behavior: none; }
+  .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .slide-in { animation: slideIn .18s ease-out both; }
+  @keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .menu-open { transform: translateX(0) !important; }
+  .modal-open { display:flex !important; }
+  input, select, textarea { font-size: 16px !important; } /* prevent iOS zoom */
+  .chip { display:inline-flex; align-items:center; padding:.2rem .6rem; border-radius:9999px; font-size:.7rem; font-weight:600; }
+  .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:9999px; }
+  .desktop-nav-link { display:flex; align-items:center; gap:.75rem; padding:.7rem 1rem; border-radius:.5rem; color:#bfdbfe; font-size:.85rem; font-weight:500; transition:background .15s; }
+  .desktop-nav-link:hover { background:rgba(255,255,255,.1); color:#fff; }
+  .desktop-nav-link.active { background:rgba(255,255,255,.2); color:#fff; }
+  .bot-nav-btn { display:flex; flex-direction:column; align-items:center; gap:.2rem; flex:1; padding:.6rem .25rem; color:#94a3b8; font-size:.65rem; font-weight:600; cursor:pointer; border:none; background:transparent; transition:color .15s; }
+  .bot-nav-btn.active { color:#2563eb; }
+  .bot-nav-btn svg { width:1.4rem; height:1.4rem; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+<!-- ── MOBILE OVERLAY ─────────────────────────────────── -->
+<div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden" onclick="closeMobileMenu()"></div>
+
+<!-- ── MOBILE SLIDE-IN MENU ───────────────────────────── -->
+<nav id="mobileSidebar" class="fixed top-0 left-0 bottom-0 w-72 bg-gradient-to-b from-blue-900 to-blue-800 z-50 flex flex-col transform -translate-x-full transition-transform duration-300 lg:hidden shadow-2xl">
+  <div class="px-5 pt-12 pb-5 border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      </div>
+      <div><p class="text-white font-bold">SENSIBIT</p><p class="text-blue-300 text-xs">Instituto ISD</p></div>
+    </div>
+  </div>
+  <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+    <p class="px-3 text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2">Menu</p>
+    <button onclick="nav('dashboard');closeMobileMenu()" class="desktop-nav-link w-full text-left" id="mn-dashboard">
+      <svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Dashboard
+    </button>
+    <button onclick="nav('estoque');closeMobileMenu()" class="desktop-nav-link w-full text-left" id="mn-estoque">
+      <svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Estoque
+    </button>
+    <button onclick="nav('dispensacao');closeMobileMenu()" class="desktop-nav-link w-full text-left" id="mn-dispensacao">
+      <svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>Dispensação
+    </button>
+    <button onclick="nav('custo_pd');closeMobileMenu()" class="desktop-nav-link w-full text-left" id="mn-custo_pd">
+      <svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Custo Paciente-Dia
+    </button>
+    <button onclick="nav('linhas');closeMobileMenu()" class="desktop-nav-link w-full text-left" id="mn-linhas">
+      <svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Linhas de Cuidado
+    </button>
+    <button onclick="nav('sus');closeMobileMenu()" class="desktop-nav-link w-full text-left" id="mn-sus">
+      <svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>Comparativo SUS
+    </button>
+  </div>
+  <div class="px-4 py-5 border-t border-white/10">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-blue-400 rounded-full flex items-center justify-center text-white text-sm font-bold">G</div>
+      <div><p class="text-white text-sm font-semibold">Gestão</p><p class="text-blue-300 text-xs">Coordenação</p></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN SHELL ──────────────────────────────────────── -->
+<div class="flex h-screen overflow-hidden">
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="hidden lg:flex w-60 flex-shrink-0 flex-col bg-gradient-to-b from-blue-900 to-blue-800">
+    <div class="px-5 py-5 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
+        <div><p class="text-white font-bold text-base leading-none">SENSIBIT</p><p class="text-blue-300 text-xs">Instituto ISD</p></div>
+      </div>
+    </div>
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+      <p class="px-3 text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2">Principal</p>
+      <button onclick="nav('dashboard')" class="desktop-nav-link w-full text-left" id="dn-dashboard"><svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Dashboard</button>
+      <p class="px-3 text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2 mt-4">Operações</p>
+      <button onclick="nav('estoque')" class="desktop-nav-link w-full text-left" id="dn-estoque"><svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Estoque</button>
+      <button onclick="nav('dispensacao')" class="desktop-nav-link w-full text-left" id="dn-dispensacao"><svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>Dispensação</button>
+      <p class="px-3 text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2 mt-4">Análise</p>
+      <button onclick="nav('custo_pd')" class="desktop-nav-link w-full text-left" id="dn-custo_pd"><svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Custo Paciente-Dia</button>
+      <button onclick="nav('linhas')" class="desktop-nav-link w-full text-left" id="dn-linhas"><svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Linhas de Cuidado</button>
+      <button onclick="nav('sus')" class="desktop-nav-link w-full text-left" id="dn-sus"><svg fill="none" stroke="currentColor" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>Comparativo SUS</button>
+    </nav>
+    <div class="px-4 py-4 border-t border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">G</div>
+        <div><p class="text-white text-sm font-semibold">Gestão</p><p class="text-blue-300 text-xs">Coordenação Geral</p></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT PANEL -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+    <!-- TOPBAR -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 lg:px-6 lg:py-4 flex items-center gap-3 flex-shrink-0 shadow-sm">
+      <button class="lg:hidden p-2 rounded-lg hover:bg-slate-100 active:bg-slate-200 transition-colors -ml-1" onclick="openMobileMenu()">
+        <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex-1 min-w-0">
+        <h1 class="text-base lg:text-xl font-bold text-slate-800 truncate" id="pageTitle">Dashboard</h1>
+        <p class="text-xs text-slate-500 hidden sm:block" id="pageSubtitle">Visão geral / Instituto ISD</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-600">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="font-semibold">Jun/2026</span>
+        </div>
+        <button onclick="openModal('modalDispensacao')" class="flex items-center gap-1.5 bg-blue-600 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">Dispensação</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto" id="mainContent">
+      <div class="p-4 lg:p-6 pb-24 lg:pb-6" id="pageInner"></div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="lg:hidden bg-white border-t border-slate-200 flex items-stretch pb-safe flex-shrink-0 shadow-lg">
+      <button class="bot-nav-btn" id="bn-dashboard" onclick="nav('dashboard')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Início
+      </button>
+      <button class="bot-nav-btn" id="bn-estoque" onclick="nav('estoque')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        Estoque
+      </button>
+      <button class="bot-nav-btn" id="bn-dispensacao" onclick="nav('dispensacao')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Dispensa
+      </button>
+      <button class="bot-nav-btn" id="bn-custo_pd" onclick="nav('custo_pd')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Custo PD
+      </button>
+      <button class="bot-nav-btn" id="bn-sus" onclick="nav('sus')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+        vs SUS
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- ── MODAL: NOVA DISPENSAÇÃO ─────────────────────────── -->
+<div id="modalDispensacao" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-white w-full sm:w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-800">Registrar Dispensação</h2>
+        <p class="text-xs text-slate-500">Rastrear consumo de material por paciente</p>
+      </div>
+      <button onclick="closeModal('modalDispensacao')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors">
+        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="overflow-y-auto p-5 space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
+          <input type="date" id="disp-data" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Prontuário / Paciente</label>
+          <input type="text" id="disp-pac" placeholder="Ex: P-0041" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Linha de Cuidado</label>
+        <select id="disp-linha" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          <option value="">Selecione...</option>
+          <option>Lesão Medular</option>
+          <option>Parkinson</option>
+          <option>Microcefalia</option>
+          <option>TEA</option>
+          <option>Def. Auditiva</option>
+          <option>Pré-natal AR</option>
+          <option>Lab/Imagem</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Material / Insumo</label>
+        <select id="disp-item" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          <option value="">Selecione o item...</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Quantidade</label>
+          <input type="number" id="disp-qty" min="0.01" step="0.01" placeholder="0" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Custo Estimado</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">R$</span>
+            <input type="text" id="disp-custo" readonly placeholder="—" class="w-full border border-slate-200 rounded-xl pl-8 pr-3 py-2.5 text-sm bg-slate-100 cursor-not-allowed text-slate-600">
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Observação (opcional)</label>
+        <textarea id="disp-obs" rows="2" placeholder="Ex: curativo em lesão por pressão estágio II..." class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none"></textarea>
+      </div>
+    </div>
+    <div class="px-5 pb-5 pt-2 flex gap-3">
+      <button onclick="closeModal('modalDispensacao')" class="flex-1 py-3 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 active:bg-slate-100 transition-colors">Cancelar</button>
+      <button onclick="registrarDispensacao()" class="flex-1 py-3 bg-blue-600 rounded-xl text-sm font-semibold text-white hover:bg-blue-700 active:bg-blue-800 transition-colors">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: ENTRADA DE ESTOQUE ──────────────────────── -->
+<div id="modalEstoque" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-800">Entrada de Estoque</h2>
+        <p class="text-xs text-slate-500">Registrar compra ou recebimento</p>
+      </div>
+      <button onclick="closeModal('modalEstoque')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200">
+        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="overflow-y-auto p-5 space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Item</label>
+        <select id="est-item" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Selecione...</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Quantidade</label>
+          <input type="number" id="est-qty" min="1" step="1" placeholder="0" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Custo Unit. (R$)</label>
+          <input type="number" id="est-custo" min="0" step="0.01" placeholder="0,00" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Nº NF / Referência</label>
+        <input type="text" id="est-nf" placeholder="Ex: NF-2024-0891" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+    <div class="px-5 pb-5 pt-2 flex gap-3">
+      <button onclick="closeModal('modalEstoque')" class="flex-1 py-3 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
+      <button onclick="registrarEntrada()" class="flex-1 py-3 bg-emerald-600 rounded-xl text-sm font-semibold text-white hover:bg-emerald-700">Confirmar Entrada</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ───────────────────────────────────────────── -->
+<div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hidden">
+  <div class="bg-slate-800 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMsg">Salvo com sucesso!</span>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const LC = {
+  'Lesão Medular': { cor:'blue', hex:'#3b82f6', bg:'bg-blue-100', text:'text-blue-700' },
+  'Parkinson':     { cor:'purple', hex:'#7c3aed', bg:'bg-purple-100', text:'text-purple-700' },
+  'Microcefalia':  { cor:'rose', hex:'#f43f5e', bg:'bg-rose-100', text:'text-rose-700' },
+  'TEA':           { cor:'amber', hex:'#d97706', bg:'bg-amber-100', text:'text-amber-700' },
+  'Def. Auditiva': { cor:'teal', hex:'#0d9488', bg:'bg-teal-100', text:'text-teal-700' },
+  'Pré-natal AR':  { cor:'emerald', hex:'#059669', bg:'bg-emerald-100', text:'text-emerald-700' },
+  'Lab/Imagem':    { cor:'slate', hex:'#64748b', bg:'bg-slate-100', text:'text-slate-600' },
+};
+
+const estoque = [
+  { id:1, nome:'Sonda Vesical de Demora 12FR', cat:'Material Médico', qty:45, unit:'un', custo:8.50, min:20 },
+  { id:2, nome:'Luva Procedimento Tamanho M', cat:'EPI', qty:3, unit:'cx 100un', custo:35.00, min:10 },
+  { id:3, nome:'Fraldão Adulto Tamanho G', cat:'Higiene', qty:12, unit:'pct 20un', custo:28.00, min:8 },
+  { id:4, nome:'Curativo Hidrocoloide 10x10cm', cat:'Curativo', qty:0, unit:'un', custo:12.50, min:5 },
+  { id:5, nome:'Solução Fisiológica 0,9% 500ml', cat:'Soro', qty:98, unit:'fr', custo:3.80, min:30 },
+  { id:6, nome:'Eletrodo para ECG Descartável', cat:'Diagnóstico', qty:7, unit:'pct 10un', custo:15.00, min:10 },
+  { id:7, nome:'Kit Teste Auditivo OAE', cat:'Audiologia', qty:14, unit:'un', custo:42.00, min:6 },
+  { id:8, nome:'Seringa Descartável 10ml', cat:'Material Médico', qty:210, unit:'un', custo:0.90, min:50 },
+  { id:9, nome:'Esparadrapo Micropore 2,5cm', cat:'Curativo', qty:18, unit:'rl', custo:5.20, min:10 },
+  { id:10, nome:'Álcool Gel 70% 500ml', cat:'Higiene', qty:6, unit:'fr', custo:9.00, min:15 },
+  { id:11, nome:'Cateter Nasal Tipo Óculos', cat:'Oxigenoterapia', qty:30, unit:'un', custo:4.20, min:15 },
+  { id:12, nome:'Aparelho Auditivo Pilha 10', cat:'Audiologia', qty:2, unit:'cx 60un', custo:18.00, min:5 },
+];
+
+let dispensacoes = [
+  { id:1, data:'2026-06-12', paciente:'P-0041', linha:'Lesão Medular', item:'Sonda Vesical de Demora 12FR', qty:2, custo:17.00 },
+  { id:2, data:'2026-06-12', paciente:'P-0023', linha:'Parkinson', item:'Solução Fisiológica 0,9% 500ml', qty:3, custo:11.40 },
+  { id:3, data:'2026-06-11', paciente:'P-0067', linha:'Microcefalia', item:'Fraldão Adulto Tamanho G', qty:1, custo:28.00 },
+  { id:4, data:'2026-06-11', paciente:'P-0089', linha:'TEA', item:'Luva Procedimento Tamanho M', qty:0.5, custo:17.50 },
+  { id:5, data:'2026-06-10', paciente:'P-0041', linha:'Lesão Medular', item:'Curativo Hidrocoloide 10x10cm', qty:3, custo:37.50 },
+  { id:6, data:'2026-06-10', paciente:'P-0034', linha:'Pré-natal AR', item:'Eletrodo para ECG Descartável', qty:1, custo:15.00 },
+  { id:7, data:'2026-06-09', paciente:'P-0056', linha:'Def. Auditiva', item:'Kit Teste Auditivo OAE', qty:1, custo:42.00 },
+  { id:8, data:'2026-06-09', paciente:'P-0078', linha:'Parkinson', item:'Seringa Descartável 10ml', qty:5, custo:4.50 },
+  { id:9, data:'2026-06-08', paciente:'P-0091', linha:'Microcefalia', item:'Álcool Gel 70% 500ml', qty:1, custo:9.00 },
+  { id:10, data:'2026-06-08', paciente:'P-0055', linha:'TEA', item:'Esparadrapo Micropore 2,5cm', qty:2, custo:10.40 },
+];
+
+const linhas = [
+  { id:'lm',   nome:'Lesão Medular',  pac:12, pd:372, custoPD:892, sus:310, defPD:582 },
+  { id:'pk',   nome:'Parkinson',      pac:8,  pd:248, custoPD:645, sus:258, defPD:387 },
+  { id:'mc',   nome:'Microcefalia',   pac:15, pd:465, custoPD:520, sus:310, defPD:210 },
+  { id:'tea',  nome:'TEA',            pac:18, pd:558, custoPD:480, sus:258, defPD:222 },
+  { id:'da',   nome:'Def. Auditiva',  pac:11, pd:341, custoPD:390, sus:258, defPD:132 },
+  { id:'pnar', nome:'Pré-natal AR',   pac:9,  pd:279, custoPD:720, sus:412, defPD:308 },
+  { id:'li',   nome:'Lab/Imagem',     pac:7,  pd:217, custoPD:310, sus:258, defPD:52  },
+];
+
+// ── MOTOR DE CÁLCULO — MAPA CUSTO PACIENTE-DIA (planilha ISD) ──
+const mapaCusto = {
+  mes:'Setembro', ano:2025,
+  fatorDeducao: 0.85, // Coluna D = Coluna C × 85% (Dedução Centro)
+  programas: [
+    { id:'cer',  nome:'CER',   descricao:'Centro de Especialidades em Reabilitação',  cor:'blue',    hex:'#3b82f6', pct:0.65, atendimentos:2613, repasseSUS:80.00  },
+    { id:'amie', nome:'AMI-E', descricao:'Atenção à Microcefalia e Incap. Especiais', cor:'violet',  hex:'#7c3aed', pct:0.30, atendimentos:1721, repasseSUS:65.00  },
+    { id:'sadt', nome:'SADT',  descricao:'Serv. Apoio ao Diagnóstico e Tratamento',  cor:'emerald', hex:'#059669', pct:0.05, atendimentos:53,   repasseSUS:280.00 },
+  ],
+  despesas: [
+    { id:'pessoal',     cat:'RH',          nome:'Pessoal Próprio',                         valor:0 },
+    { id:'ferias',      cat:'RH',          nome:'Provisões Férias / 13º Sal. / Encargos',  valor:0 },
+    { id:'beneficios',  cat:'RH',          nome:'Benefícios',                              valor:0 },
+    { id:'rescisoes',   cat:'RH',          nome:'Rescisões',                               valor:0 },
+    { id:'encargos',    cat:'RH',          nome:'Encargos Sociais',                        valor:0 },
+    { id:'serv_med',    cat:'Serviços',    nome:'Serviços Médicos (PJ)',                   valor:0 },
+    { id:'serv3_pj',    cat:'Serviços',    nome:'Serviços de Terceiros (PJ)',              valor:0 },
+    { id:'serv3_pf',    cat:'Serviços',    nome:'Serviços de Terceiros (PF)',              valor:0 },
+    { id:'mat_nreem',   cat:'Materiais',   nome:'Mat. e Medicamentos não Reembolsáveis',  valor:0 },
+    { id:'mat_reem',    cat:'Materiais',   nome:'Mat. e Medicamentos Reembolsáveis',      valor:0 },
+    { id:'telefone',    cat:'Infra',       nome:'Telefone',                                valor:0 },
+    { id:'agua',        cat:'Infra',       nome:'Água',                                    valor:0 },
+    { id:'energia',     cat:'Infra',       nome:'Energia Elétrica',                        valor:0 },
+    { id:'aluguel',     cat:'Infra',       nome:'Aluguéis',                                valor:0 },
+    { id:'impostos',    cat:'Admin',       nome:'Impostos, Taxas e Contribuições',          valor:0 },
+    { id:'juridico',    cat:'Admin',       nome:'Despesas Jurídicas / Serviços',           valor:0 },
+    { id:'manutencao',  cat:'Admin',       nome:'Manutenção / Serviços',                   valor:0 },
+    { id:'estagiarios', cat:'RH',          nome:'Estagiários na Operação',                 valor:0 },
+    { id:'viagens',     cat:'Admin',       nome:'Despesas com Viagens / Estadias',         valor:0 },
+    { id:'gerais',      cat:'Admin',       nome:'Gerais',                                  valor:0 },
+    { id:'financeiras', cat:'Financeiro',  nome:'Financeiras',                             valor:0 },
+    { id:'outras',      cat:'Admin',       nome:'Outras',                                  valor:0 },
+  ],
+  exclusoes: [
+    { id:'honor',  nome:'(-) Honorários Reembolsável — Consulta', valor:658050 },
+    { id:'mat_r',  nome:'(-) Mat. e Medicamentos Reembolsável',   valor:0 },
+    { id:'sadt_e', nome:'(-) SADT',                               valor:0 },
+    { id:'outros', nome:'(-) Outros',                             valor:0 },
+  ],
+};
+
+// Fórmula: Custo Diária = (Σ Despesas × FatorDeducao × % Programa - Exclusões × FatorDeducao × % Programa) / Nº Atendimentos
+function calcular() {
+  const mc = mapaCusto;
+  const totalBruto = mc.despesas.reduce((s,d)=>s+d.valor,0);
+  const totalCentro = totalBruto * mc.fatorDeducao;
+  const totalExcl   = mc.exclusoes.reduce((s,e)=>s+e.valor,0);
+  const exclCentro  = totalExcl * mc.fatorDeducao;
+  return mc.programas.map(p => {
+    const alocado    = totalCentro * p.pct;
+    const exclAloc   = exclCentro  * p.pct;
+    const base       = alocado - exclAloc;
+    const custoDiaria = p.atendimentos > 0 ? base / p.atendimentos : 0;
+    const deficit     = custoDiaria - p.repasseSUS;
+    return { ...p, totalBruto:totalBruto*p.pct, alocado, exclAloc, base, custoDiaria, deficit };
+  });
+}
+
+// ── ROUTING ──────────────────────────────────────────────────
+let currentPage = '';
+let activeCharts = {};
+
+function nav(page) {
+  currentPage = page;
+  destroyCharts();
+
+  const titles = {
+    dashboard: ['Dashboard Executivo', 'Visão geral — Instituto ISD'],
+    estoque: ['Controle de Estoque', 'Saldos e movimentações de insumos'],
+    dispensacao: ['Dispensação de Materiais', 'Rastreio de consumo por paciente e linha de cuidado'],
+    custo_pd: ['Custo Paciente-Dia', 'Apuração do indicador primário de sustentabilidade'],
+    linhas: ['Linhas de Cuidado', 'Custo e indicadores por linha de atenção'],
+    sus: ['Comparativo vs Tabela SUS', 'Déficit institucional por linha de cuidado'],
+  };
+  document.getElementById('pageTitle').textContent = titles[page][0];
+  document.getElementById('pageSubtitle').textContent = titles[page][1];
+
+  // desktop nav
+  document.querySelectorAll('.desktop-nav-link').forEach(el => el.classList.remove('active'));
+  const dn = document.getElementById('dn-'+page);
+  const mn = document.getElementById('mn-'+page);
+  if(dn) dn.classList.add('active');
+  if(mn) mn.classList.add('active');
+
+  // bottom nav
+  document.querySelectorAll('.bot-nav-btn').forEach(el => el.classList.remove('active'));
+  const bn = document.getElementById('bn-'+page);
+  if(bn) bn.classList.add('active');
+
+  // render
+  const renders = { dashboard:renderDashboard, estoque:renderEstoque, dispensacao:renderDispensacao, custo_pd:renderCustoPD, linhas:renderLinhas, sus:renderSUS };
+  document.getElementById('pageInner').innerHTML = '<div class="slide-in">' + renders[page]() + '</div>';
+  setTimeout(() => {
+    renderCharts(page);
+    if(page==='estoque') filterEstoque();
+    if(page==='dispensacao') filterDisp();
+  }, 60);
+}
+
+function destroyCharts() {
+  Object.values(activeCharts).forEach(c => { try { c.destroy(); } catch(e){} });
+  activeCharts = {};
+}
+
+// ── HELPERS ──────────────────────────────────────────────────
+const brl = v => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:0,maximumFractionDigits:0});
+const brl2 = v => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2,maximumFractionDigits:2});
+
+function stockStatus(item) {
+  if(item.qty === 0) return { label:'Zerado', cls:'bg-red-100 text-red-700' };
+  if(item.qty < item.min) return { label:'Crítico', cls:'bg-orange-100 text-orange-700' };
+  if(item.qty < item.min * 1.5) return { label:'Baixo', cls:'bg-amber-100 text-amber-700' };
+  return { label:'Normal', cls:'bg-emerald-100 text-emerald-700' };
+}
+
+function lcChip(linha) {
+  const l = LC[linha] || { bg:'bg-slate-100', text:'text-slate-600' };
+  return `<span class="chip ${l.bg} ${l.text}">${linha}</span>`;
+}
+
+function kpiCard(label, val, sub, subCls, iconBg, iconSvg) {
+  return `<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">${label}</p>
+        <p class="text-2xl lg:text-3xl font-bold text-slate-800 mt-1 leading-tight">${val}</p>
+        <p class="text-xs font-semibold ${subCls} mt-1">${sub}</p>
+      </div>
+      <div class="w-10 h-10 ${iconBg} rounded-xl flex items-center justify-center flex-shrink-0">${iconSvg}</div>
+    </div>
+  </div>`;
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────
+function renderDashboard() {
+  const res = calcular();
+  const totalAtend = mapaCusto.programas.reduce((s,p)=>s+p.atendimentos,0);
+  const mediaGeral = totalAtend>0 ? res.reduce((s,r)=>s+(r.custoDiaria*r.atendimentos),0)/totalAtend : 0;
+  const mediaSUS   = totalAtend>0 ? res.reduce((s,r)=>s+(r.repasseSUS*r.atendimentos),0)/totalAtend : 0;
+  const defMedioGeral = mediaGeral - mediaSUS;
+  const defTotalMes   = res.reduce((s,r)=>s+(r.deficit*r.atendimentos),0);
+  const isZero = mapaCusto.despesas.reduce((s,d)=>s+d.valor,0) === 0;
+  const lowStock = estoque.filter(i=>i.qty < i.min).length;
+  const todayDisp = dispensacoes.filter(d=>d.data==='2026-06-12').reduce((s,d)=>s+d.custo,0);
+
+  return `
+  <!-- ALERTA DÉFICIT -->
+  <div class="bg-gradient-to-r from-red-600 to-orange-600 rounded-2xl p-4 lg:p-5 mb-5 text-white shadow-lg">
+    <div class="flex items-start gap-3">
+      <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="font-bold text-sm lg:text-base">Mapa de Custo Paciente-Dia — ${mapaCusto.mes}/${mapaCusto.ano}</p>
+        <p class="text-red-100 text-xs mt-0.5">${isZero ? 'Despesas ainda não lançadas — acesse Custo Paciente-Dia para inserir os valores do mês' : 'Custo calculado com base nas despesas operacionais lançadas'}</p>
+        <div class="flex flex-wrap gap-3 mt-3">
+          ${res.map(r=>'<div class="bg-white/20 rounded-xl px-3 py-2 text-center">'
+            +'<p class="text-xl font-bold">'+brl2(r.custoDiaria)+'</p>'
+            +'<p class="text-red-100 text-xs">'+r.nome+'/diária</p>'
+          +'</div>').join('')}
+          <div class="bg-white/20 rounded-xl px-3 py-2 text-center">
+            <p class="text-xl font-bold">${totalAtend.toLocaleString('pt-BR')}</p>
+            <p class="text-red-100 text-xs">atendimentos</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-5">
+    ${kpiCard('Total Atendimentos',totalAtend.toLocaleString('pt-BR'),'CER + AMI-E + SADT','text-blue-600','bg-blue-50','<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>')}
+    ${kpiCard('Custo Médio/Diária',brl2(mediaGeral),'média ponderada calculada','text-orange-600','bg-orange-50','<svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/></svg>')}
+    ${kpiCard('Repasse SUS Médio',brl2(mediaSUS),'média ponderada SUS','text-slate-600','bg-slate-100','<svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>')}
+    ${lowStock > 0 ? kpiCard('Alertas Estoque',String(lowStock),'itens abaixo do mínimo','text-red-600','bg-red-50','<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>') : kpiCard('Alertas Estoque','OK','todos os itens OK','text-emerald-600','bg-emerald-50','<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>')}
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">
+      <p class="font-semibold text-slate-800 text-sm mb-0.5">Custo Real vs Repasse SUS/PD</p>
+      <p class="text-xs text-slate-500 mb-4">Últimos 6 meses — média geral</p>
+      <canvas id="chartCustoSUS" height="110"></canvas>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">
+      <p class="font-semibold text-slate-800 text-sm mb-0.5">Composição do Custo</p>
+      <p class="text-xs text-slate-500 mb-3">Paciente-dia atual</p>
+      <canvas id="chartComp" height="150"></canvas>
+      <div class="mt-3 space-y-1.5">
+        ${[['bg-blue-500','Pessoal / RH','46%'],['bg-violet-500','Insumos Diretos','28%'],['bg-amber-400','Infraestrutura','15%'],['bg-emerald-500','Serviços Terceir.','11%']].map(([bg,l,p])=>`<div class="flex justify-between items-center text-xs"><div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full ${bg}"></div><span class="text-slate-600">${l}</span></div><span class="font-semibold text-slate-700">${p}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <!-- Alertas estoque -->
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="font-semibold text-slate-800 text-sm">Alertas de Estoque</p>
+        <button onclick="nav('estoque')" class="text-xs text-blue-600 font-semibold hover:underline">Ver tudo →</button>
+      </div>
+      <div class="space-y-2">
+        ${estoque.filter(i=>i.qty<i.min).slice(0,4).map(i=>{
+          const s=stockStatus(i);
+          return `<div class="flex items-center gap-3 py-2 border-b border-slate-50 last:border-0">
+            <div class="w-8 h-8 ${s.cls.split(' ')[0]} rounded-lg flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 ${s.cls.split(' ')[1]}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-semibold text-slate-800 truncate">${i.nome}</p>
+              <p class="text-xs text-slate-500">Saldo: ${i.qty} ${i.unit} | Mínimo: ${i.min}</p>
+            </div>
+            <span class="chip ${s.cls} flex-shrink-0">${s.label}</span>
+          </div>`;
+        }).join('') || '<p class="text-sm text-emerald-600 text-center py-4">Todos os itens com saldo OK ✓</p>'}
+      </div>
+    </div>
+    <!-- Últimas dispensações -->
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="font-semibold text-slate-800 text-sm">Últimas Dispensações</p>
+        <button onclick="nav('dispensacao')" class="text-xs text-blue-600 font-semibold hover:underline">Ver tudo →</button>
+      </div>
+      <div class="space-y-2">
+        ${dispensacoes.slice(0,5).map(d=>`
+        <div class="flex items-center gap-3 py-2 border-b border-slate-50 last:border-0">
+          <div class="w-2 h-2 rounded-full flex-shrink-0" style="background:${LC[d.linha]?.hex||'#94a3b8'}"></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold text-slate-800 truncate">${d.item}</p>
+            <p class="text-xs text-slate-500">${d.paciente} · ${d.linha}</p>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <p class="text-xs font-bold text-slate-800">${brl2(d.custo)}</p>
+            <p class="text-xs text-slate-400">${d.data.split('-').reverse().join('/')}</p>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── ESTOQUE ──────────────────────────────────────────────────
+function renderEstoque() {
+  const criticos = estoque.filter(i=>i.qty<i.min);
+  const zerados = estoque.filter(i=>i.qty===0);
+  return `
+  <div class="flex flex-col sm:flex-row gap-3 mb-5">
+    <div class="relative flex-1">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+      <input type="text" id="searchEstoque" placeholder="Buscar item..." oninput="filterEstoque()" class="w-full border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <select id="filterCat" onchange="filterEstoque()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-48">
+      <option value="">Todas categorias</option>
+      ${[...new Set(estoque.map(i=>i.cat))].sort().map(c=>`<option>${c}</option>`).join('')}
+    </select>
+    <button onclick="openModal('modalEstoque')" class="flex items-center gap-2 bg-emerald-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-emerald-700 active:bg-emerald-800 transition-colors whitespace-nowrap">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Entrada
+    </button>
+  </div>
+
+  <!-- Summary chips -->
+  <div class="flex flex-wrap gap-2 mb-4">
+    <span class="chip bg-slate-100 text-slate-700">${estoque.length} itens cadastrados</span>
+    ${zerados.length ? `<span class="chip bg-red-100 text-red-700">${zerados.length} zerado${zerados.length>1?'s':''}</span>` : ''}
+    ${criticos.length ? `<span class="chip bg-orange-100 text-orange-700">${criticos.length} abaixo do mínimo</span>` : ''}
+    <span class="chip bg-emerald-100 text-emerald-700">${estoque.filter(i=>i.qty>=i.min).length} OK</span>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b-2 border-slate-100 bg-slate-50">
+        <th class="text-left text-xs font-semibold text-slate-500 uppercase px-4 py-3">Item</th>
+        <th class="text-left text-xs font-semibold text-slate-500 uppercase px-4 py-3">Categoria</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Saldo</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Mínimo</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Custo Unit.</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Valor Total</th>
+        <th class="text-center text-xs font-semibold text-slate-500 uppercase px-4 py-3">Status</th>
+      </tr></thead>
+      <tbody id="tbodyEstoque" class="divide-y divide-slate-50"></tbody>
+    </table>
+  </div>
+
+  <!-- Mobile cards -->
+  <div id="cardsEstoque" class="md:hidden space-y-3"></div>`;
+}
+
+function filterEstoque() {
+  const q = (document.getElementById('searchEstoque')?.value||'').toLowerCase();
+  const cat = (document.getElementById('filterCat')?.value||'');
+  const filtered = estoque.filter(i=>
+    i.nome.toLowerCase().includes(q) &&
+    (!cat || i.cat===cat)
+  );
+
+  const tbody = document.getElementById('tbodyEstoque');
+  const cards = document.getElementById('cardsEstoque');
+  if(!tbody && !cards) return;
+
+  if(tbody) tbody.innerHTML = filtered.map(i=>{
+    const s=stockStatus(i);
+    return `<tr class="hover:bg-slate-50 transition-colors">
+      <td class="px-4 py-3 font-medium text-slate-800">${i.nome}</td>
+      <td class="px-4 py-3 text-slate-500 text-xs">${i.cat}</td>
+      <td class="px-4 py-3 text-right font-bold ${i.qty===0?'text-red-600':i.qty<i.min?'text-orange-600':'text-slate-800'}">${i.qty}</td>
+      <td class="px-4 py-3 text-right text-slate-500">${i.min}</td>
+      <td class="px-4 py-3 text-right text-slate-600">${brl2(i.custo)}</td>
+      <td class="px-4 py-3 text-right font-semibold text-slate-800">${brl2(i.qty*i.custo)}</td>
+      <td class="px-4 py-3 text-center"><span class="chip ${s.cls}">${s.label}</span></td>
+    </tr>`;
+  }).join('');
+
+  if(cards) cards.innerHTML = filtered.map(i=>{
+    const s=stockStatus(i);
+    const pct = Math.min((i.qty/Math.max(i.min*2,1))*100,100);
+    return `<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div class="min-w-0">
+          <p class="font-semibold text-slate-800 text-sm leading-snug">${i.nome}</p>
+          <p class="text-xs text-slate-500 mt-0.5">${i.cat} · ${i.unit}</p>
+        </div>
+        <span class="chip ${s.cls} flex-shrink-0 mt-0.5">${s.label}</span>
+      </div>
+      <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3">
+        <div class="h-1.5 rounded-full bar-fill ${i.qty===0?'bg-red-500':i.qty<i.min?'bg-orange-400':'bg-emerald-500'}" style="width:${pct}%"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-slate-50 rounded-xl py-2"><p class="text-xs text-slate-500">Saldo</p><p class="font-bold text-sm ${i.qty===0?'text-red-600':i.qty<i.min?'text-orange-600':'text-slate-800'}">${i.qty}</p></div>
+        <div class="bg-slate-50 rounded-xl py-2"><p class="text-xs text-slate-500">Mínimo</p><p class="font-bold text-sm text-slate-700">${i.min}</p></div>
+        <div class="bg-slate-50 rounded-xl py-2"><p class="text-xs text-slate-500">Unit.</p><p class="font-bold text-sm text-slate-700">${brl2(i.custo)}</p></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── DISPENSAÇÃO ───────────────────────────────────────────────
+function renderDispensacao() {
+  const totalMes = dispensacoes.reduce((s,d)=>s+d.custo,0);
+  const porLinha = {};
+  dispensacoes.forEach(d=>{ porLinha[d.linha]=(porLinha[d.linha]||0)+d.custo; });
+
+  return `
+  <div class="flex flex-col sm:flex-row gap-3 mb-5">
+    <select id="filterDispLinha" onchange="filterDisp()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-52">
+      <option value="">Todas as linhas</option>
+      ${Object.keys(LC).map(l=>`<option>${l}</option>`).join('')}
+    </select>
+    <div class="relative flex-1">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+      <input type="text" id="searchDisp" placeholder="Buscar paciente ou item..." oninput="filterDisp()" class="w-full border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <button onclick="openModal('modalDispensacao')" class="flex items-center gap-2 bg-blue-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors whitespace-nowrap">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Registrar
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center">
+      <p class="text-xl font-bold text-slate-800">${dispensacoes.length}</p>
+      <p class="text-xs text-slate-500 mt-0.5">registros no mês</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center">
+      <p class="text-xl font-bold text-slate-800">${dispensacoes.filter(d=>d.data==='2026-06-12').length}</p>
+      <p class="text-xs text-slate-500 mt-0.5">hoje</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center">
+      <p class="text-xl font-bold text-orange-600">${brl(totalMes)}</p>
+      <p class="text-xs text-slate-500 mt-0.5">custo rastreado</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center">
+      <p class="text-xl font-bold text-blue-600">${new Set(dispensacoes.map(d=>d.paciente)).size}</p>
+      <p class="text-xs text-slate-500 mt-0.5">pacientes atendidos</p>
+    </div>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b-2 border-slate-100 bg-slate-50">
+        <th class="text-left text-xs font-semibold text-slate-500 uppercase px-4 py-3">Data</th>
+        <th class="text-left text-xs font-semibold text-slate-500 uppercase px-4 py-3">Paciente</th>
+        <th class="text-left text-xs font-semibold text-slate-500 uppercase px-4 py-3">Linha de Cuidado</th>
+        <th class="text-left text-xs font-semibold text-slate-500 uppercase px-4 py-3">Item Dispensado</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Qtd</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Custo</th>
+      </tr></thead>
+      <tbody id="tbodyDisp" class="divide-y divide-slate-50"></tbody>
+    </table>
+  </div>
+
+  <!-- Mobile cards -->
+  <div id="cardsDisp" class="md:hidden space-y-3"></div>`;
+}
+
+function filterDisp() {
+  const q = (document.getElementById('searchDisp')?.value||'').toLowerCase();
+  const linha = document.getElementById('filterDispLinha')?.value||'';
+  const filtered = dispensacoes.filter(d=>
+    (!linha || d.linha===linha) &&
+    (!q || d.paciente.toLowerCase().includes(q) || d.item.toLowerCase().includes(q))
+  );
+
+  const tbody = document.getElementById('tbodyDisp');
+  const cards = document.getElementById('cardsDisp');
+  if(!tbody && !cards) return;
+
+  if(tbody) tbody.innerHTML = filtered.map(d=>`
+    <tr class="hover:bg-slate-50">
+      <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${d.data.split('-').reverse().join('/')}</td>
+      <td class="px-4 py-3 font-semibold text-slate-800">${d.paciente}</td>
+      <td class="px-4 py-3">${lcChip(d.linha)}</td>
+      <td class="px-4 py-3 text-slate-700">${d.item}</td>
+      <td class="px-4 py-3 text-right text-slate-600">${d.qty}</td>
+      <td class="px-4 py-3 text-right font-bold text-slate-800">${brl2(d.custo)}</td>
+    </tr>`).join('');
+
+  if(cards) cards.innerHTML = filtered.map(d=>{
+    const lc = LC[d.linha]||{bg:'bg-slate-100',text:'text-slate-600',hex:'#94a3b8'};
+    return `<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <div>
+          <p class="font-semibold text-slate-800 text-sm">${d.item}</p>
+          <p class="text-xs text-slate-500 mt-0.5">${d.paciente} · ${d.data.split('-').reverse().join('/')}</p>
+        </div>
+        <p class="font-bold text-slate-800 flex-shrink-0">${brl2(d.custo)}</p>
+      </div>
+      <div class="flex items-center justify-between">
+        ${lcChip(d.linha)}
+        <p class="text-xs text-slate-500">Qtd: ${d.qty}</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CUSTO PACIENTE-DIA ────────────────────────────────────────
+let custoPDTab = 'resultado';
+function setCustoPDTab(t) {
+  custoPDTab = t;
+  ['resultado','despesas','exclusoes'].forEach(id => {
+    const btn = document.getElementById('tab-cpd-'+id);
+    const panel = document.getElementById('panel-cpd-'+id);
+    if(!btn||!panel) return;
+    if(id===t) {
+      btn.className = 'flex-1 py-2.5 text-xs font-semibold rounded-xl bg-blue-600 text-white transition-all';
+      panel.classList.remove('hidden');
+    } else {
+      btn.className = 'flex-1 py-2.5 text-xs font-semibold rounded-xl text-slate-500 hover:bg-slate-50 transition-all';
+      panel.classList.add('hidden');
+    }
+  });
+  if(t==='resultado') setTimeout(()=>renderCharts('custo_pd'),50);
+}
+
+function saveAndRecalc() {
+  mapaCusto.programas.forEach(p => {
+    const el = document.getElementById('atend-'+p.id);
+    if(el) p.atendimentos = parseInt(el.value)||0;
+    const sus = document.getElementById('sus-'+p.id);
+    if(sus) p.repasseSUS = parseFloat(sus.value)||0;
+    const pct = document.getElementById('pct-'+p.id);
+    if(pct) p.pct = (parseFloat(pct.value)||0)/100;
+  });
+  mapaCusto.despesas.forEach(d => {
+    const el = document.getElementById('desp-'+d.id);
+    if(el) d.valor = parseFloat(el.value.replace(',','.'))||0;
+  });
+  mapaCusto.exclusoes.forEach(e => {
+    const el = document.getElementById('excl-'+e.id);
+    if(el) e.valor = parseFloat(el.value.replace(',','.'))||0;
+  });
+  const fd = document.getElementById('fator-deducao');
+  if(fd) mapaCusto.fatorDeducao = (parseFloat(fd.value)||85)/100;
+  const mes = document.getElementById('config-mes');
+  if(mes) mapaCusto.mes = mes.value;
+  const ano = document.getElementById('config-ano');
+  if(ano) mapaCusto.ano = parseInt(ano.value)||2025;
+  nav('custo_pd');
+}
+
+function renderCustoPD() {
+  const res = calcular();
+  const totalDespBruto = mapaCusto.despesas.reduce((s,d)=>s+d.valor,0);
+  const totalExcl      = mapaCusto.exclusoes.reduce((s,e)=>s+e.valor,0);
+  const totalAtend     = mapaCusto.programas.reduce((s,p)=>s+p.atendimentos,0);
+  const mediaGeral     = totalAtend>0 ? res.reduce((s,r)=>s+(r.custoDiaria*r.atendimentos),0)/totalAtend : 0;
+  const isZero         = totalDespBruto===0;
+
+  // ── program cards
+  let cards = res.map(r=>{
+    const def = r.deficit;
+    const defCls = def<0 ? 'text-red-600' : 'text-emerald-600';
+    return '<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">'
+      +'<div class="flex items-center justify-between mb-3">'
+        +'<div class="flex items-center gap-2">'
+          +'<div class="w-3 h-3 rounded-full flex-shrink-0" style="background:'+r.hex+'"></div>'
+          +'<span class="font-bold text-slate-800">'+r.nome+'</span>'
+        +'</div>'
+        +'<span class="chip bg-slate-100 text-slate-600">'+(r.pct*100).toFixed(0)+'%</span>'
+      +'</div>'
+      +'<p class="text-2xl lg:text-3xl font-bold text-slate-800 mb-0.5">'+brl2(r.custoDiaria)+'</p>'
+      +'<p class="text-xs text-slate-500 mb-1">custo/diária calculado</p>'
+      +'<p class="text-xs font-semibold '+defCls+' mb-3">'+(def<0?'Déficit: '+brl2(def):'Superávit: +'+brl2(def))+'/dia</p>'
+      +'<div class="grid grid-cols-2 gap-2">'
+        +'<div class="bg-slate-50 rounded-xl p-2.5"><p class="text-xs text-slate-500">Atendimentos</p>'
+          +'<p class="font-bold text-slate-800 text-sm">'+r.atendimentos.toLocaleString('pt-BR')+'</p></div>'
+        +'<div class="bg-slate-50 rounded-xl p-2.5"><p class="text-xs text-slate-500">Repasse SUS</p>'
+          +'<p class="font-bold text-slate-800 text-sm">'+brl2(r.repasseSUS)+'</p></div>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+
+  // ── memória de cálculo rows
+  let despRows = mapaCusto.despesas.map(d=>{
+    const c=d.valor*mapaCusto.fatorDeducao;
+    return '<tr class="hover:bg-slate-50">'
+      +'<td class="px-4 py-2 text-slate-700 pl-8">'+d.nome+'</td>'
+      +'<td class="px-3 py-2 text-right '+(d.valor>0?'text-slate-700 font-medium':'text-slate-300')+'">'+( d.valor>0?brl(d.valor):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(d.valor>0?'text-slate-600':'text-slate-300')+'">'+( d.valor>0?brl(c):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(d.valor>0?'text-blue-600':'text-slate-300')+'">'+( d.valor>0?brl(c*mapaCusto.programas[0].pct):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(d.valor>0?'text-violet-600':'text-slate-300')+'">'+( d.valor>0?brl(c*mapaCusto.programas[1].pct):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(d.valor>0?'text-emerald-600':'text-slate-300')+'">'+( d.valor>0?brl(c*mapaCusto.programas[2].pct):'—')+'</td>'
+      +'</tr>';
+  }).join('');
+
+  let exclRows = mapaCusto.exclusoes.map(e=>{
+    const c=e.valor*mapaCusto.fatorDeducao;
+    return '<tr class="hover:bg-red-50/30">'
+      +'<td class="px-4 py-2 text-red-700 pl-8">'+e.nome+'</td>'
+      +'<td class="px-3 py-2 text-right '+(e.valor>0?'text-red-600 font-semibold':'text-slate-300')+'">'+( e.valor>0?'-'+brl(e.valor):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(e.valor>0?'text-red-600':'text-slate-300')+'">'+( e.valor>0?'-'+brl(c):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(e.valor>0?'text-red-600':'text-slate-300')+'">'+( e.valor>0?'-'+brl(c*mapaCusto.programas[0].pct):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(e.valor>0?'text-red-600':'text-slate-300')+'">'+( e.valor>0?'-'+brl(c*mapaCusto.programas[1].pct):'—')+'</td>'
+      +'<td class="px-3 py-2 text-right '+(e.valor>0?'text-red-600':'text-slate-300')+'">'+( e.valor>0?'-'+brl(c*mapaCusto.programas[2].pct):'—')+'</td>'
+      +'</tr>';
+  }).join('');
+
+  // ── despesas input form rows (by category)
+  const cats = [...new Set(mapaCusto.despesas.map(d=>d.cat))];
+  let despInputs = cats.map(cat=>{
+    const items = mapaCusto.despesas.filter(d=>d.cat===cat);
+    const catColors = {RH:'bg-blue-50 text-blue-700',Serviços:'bg-violet-50 text-violet-700',Materiais:'bg-amber-50 text-amber-700',Infra:'bg-emerald-50 text-emerald-700',Admin:'bg-slate-100 text-slate-700',Financeiro:'bg-red-50 text-red-700'};
+    return '<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-3">'
+      +'<div class="flex items-center gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-100">'
+        +'<span class="chip '+(catColors[cat]||'bg-slate-100 text-slate-600')+'">'+cat+'</span>'
+      +'</div>'
+      +items.map(d=>'<div class="flex items-center gap-3 px-4 py-3 border-b border-slate-50 last:border-0">'
+        +'<label class="flex-1 text-sm text-slate-700">'+d.nome+'</label>'
+        +'<div class="flex items-center gap-1.5 flex-shrink-0">'
+          +'<span class="text-slate-400 text-sm">R$</span>'
+          +'<input type="number" id="desp-'+d.id+'" value="'+d.valor+'" min="0" step="0.01" placeholder="0,00" '
+            +'oninput="liveRecalc()" '
+            +'class="w-32 border border-slate-200 rounded-xl px-3 py-2 text-sm text-right bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">'
+        +'</div>'
+      +'</div>').join('')
+    +'</div>';
+  }).join('');
+
+  // ── exclusoes input form
+  let exclInputs = mapaCusto.exclusoes.map(e=>'<div class="flex items-center gap-3 py-3 border-b border-slate-50 last:border-0">'
+    +'<label class="flex-1 text-sm text-red-700 font-medium">'+e.nome+'</label>'
+    +'<div class="flex items-center gap-1.5 flex-shrink-0">'
+      +'<span class="text-slate-400 text-sm">R$</span>'
+      +'<input type="number" id="excl-'+e.id+'" value="'+e.valor+'" min="0" step="0.01" '
+        +'oninput="liveRecalc()" '
+        +'class="w-32 border border-slate-200 rounded-xl px-3 py-2 text-sm text-right bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white">'
+    +'</div>'
+  +'</div>').join('');
+
+  return '<div class="flex p-1 bg-white rounded-2xl border border-slate-100 shadow-sm mb-5 gap-1">'
+    +'<button onclick="setCustoPDTab(\'resultado\')" id="tab-cpd-resultado" class="flex-1 py-2.5 text-xs font-semibold rounded-xl '+(custoPDTab==='resultado'?'bg-blue-600 text-white':'text-slate-500 hover:bg-slate-50')+' transition-all">Resultado</button>'
+    +'<button onclick="setCustoPDTab(\'despesas\')" id="tab-cpd-despesas" class="flex-1 py-2.5 text-xs font-semibold rounded-xl '+(custoPDTab==='despesas'?'bg-blue-600 text-white':'text-slate-500 hover:bg-slate-50')+' transition-all">Lançar Despesas</button>'
+    +'<button onclick="setCustoPDTab(\'exclusoes\')" id="tab-cpd-exclusoes" class="flex-1 py-2.5 text-xs font-semibold rounded-xl '+(custoPDTab==='exclusoes'?'bg-blue-600 text-white':'text-slate-500 hover:bg-slate-50')+' transition-all">Exclusões / Config.</button>'
+  +'</div>'
+
+  // ── PANEL: RESULTADO
+  +'<div id="panel-cpd-resultado" class="'+(custoPDTab!=='resultado'?'hidden':'')+'">'
+    +(isZero ? '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 flex gap-3">'
+      +'<svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      +'<div><p class="text-xs font-bold text-amber-800">Despesas operacionais zeradas</p>'
+        +'<p class="text-xs text-amber-700 mt-0.5">O cálculo atual usa apenas as Exclusões como base. Acesse <strong>Lançar Despesas</strong> para inserir os custos reais do mês e obter o custo primário do paciente-dia.</p></div>'
+    +'</div>' : '')
+    // program cards
+    +'<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">'+cards+'</div>'
+    // chart
+    +'<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5 mb-5">'
+      +'<p class="font-semibold text-slate-800 text-sm mb-0.5">Custo Diária por Programa vs Repasse SUS</p>'
+      +'<p class="text-xs text-slate-500 mb-4">'+mapaCusto.mes+'/'+mapaCusto.ano+' · Valores calculados</p>'
+      +'<canvas id="chartProgramas" height="90"></canvas>'
+    +'</div>'
+    // memória de cálculo
+    +'<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">'
+      +'<p class="font-semibold text-slate-800 text-sm mb-0.5">Memória de Cálculo — '+mapaCusto.mes+'/'+mapaCusto.ano+'</p>'
+      +'<p class="text-xs text-slate-500 mb-4">Fator dedução centro: '+(mapaCusto.fatorDeducao*100).toFixed(0)+'% · CER '+(mapaCusto.programas[0].pct*100).toFixed(0)+'% / AMI-E '+(mapaCusto.programas[1].pct*100).toFixed(0)+'% / SADT '+(mapaCusto.programas[2].pct*100).toFixed(0)+'%</p>'
+      +'<div class="overflow-x-auto -mx-4 lg:-mx-5">'
+        +'<table class="w-full text-xs" style="min-width:600px">'
+          +'<thead><tr class="border-b-2 border-slate-100 bg-slate-50">'
+            +'<th class="text-left font-semibold text-slate-500 uppercase px-4 py-2.5">Discriminação</th>'
+            +'<th class="text-right font-semibold text-slate-500 uppercase px-3 py-2.5">Custo Total</th>'
+            +'<th class="text-right font-semibold text-slate-500 uppercase px-3 py-2.5">Ded. Centro</th>'
+            +'<th class="text-right font-semibold text-blue-600 uppercase px-3 py-2.5">CER</th>'
+            +'<th class="text-right font-semibold text-violet-600 uppercase px-3 py-2.5">AMI-E</th>'
+            +'<th class="text-right font-semibold text-emerald-600 uppercase px-3 py-2.5">SADT</th>'
+          +'</tr></thead>'
+          +'<tbody class="divide-y divide-slate-50">'
+            // nº atendimentos
+            +'<tr class="bg-blue-50/40"><td class="px-4 py-2.5 font-semibold text-slate-700">Nº de Atendimentos</td><td class="px-3 py-2.5 text-right text-slate-400">—</td><td class="px-3 py-2.5 text-right text-slate-400">—</td>'
+              +res.map(r=>'<td class="px-3 py-2.5 text-right font-bold" style="color:'+r.hex+'">'+r.atendimentos.toLocaleString('pt-BR')+'</td>').join('')+'</tr>'
+            // despesas section header
+            +'<tr class="bg-slate-100"><td class="px-4 py-2 font-bold text-slate-700 uppercase tracking-wider" colspan="6">DESPESAS OPERACIONAIS</td></tr>'
+            +despRows
+            // sub-total
+            +'<tr class="bg-slate-50 border-t border-slate-200">'
+              +'<td class="px-4 py-2.5 font-bold text-slate-800">Sub-total Despesas</td>'
+              +'<td class="px-3 py-2.5 text-right font-bold text-slate-800">'+brl(totalDespBruto)+'</td>'
+              +'<td class="px-3 py-2.5 text-right font-bold text-slate-800">'+brl(totalDespBruto*mapaCusto.fatorDeducao)+'</td>'
+              +res.map(r=>'<td class="px-3 py-2.5 text-right font-bold" style="color:'+r.hex+'">'+brl(r.alocado)+'</td>').join('')
+            +'</tr>'
+            // exclusões header
+            +'<tr class="bg-red-50/60"><td class="px-4 py-2 font-bold text-red-700 uppercase tracking-wider" colspan="6">EXCLUSÕES — PROCEDIMENTOS REEMBOLSÁVEIS</td></tr>'
+            +exclRows
+            +'<tr class="bg-red-50 border-t border-red-200">'
+              +'<td class="px-4 py-2.5 font-bold text-red-800">Total das Exclusões</td>'
+              +'<td class="px-3 py-2.5 text-right font-bold text-red-700">-'+brl(totalExcl)+'</td>'
+              +'<td class="px-3 py-2.5 text-right font-bold text-red-700">-'+brl(totalExcl*mapaCusto.fatorDeducao)+'</td>'
+              +res.map(r=>'<td class="px-3 py-2.5 text-right font-bold text-red-700">-'+brl(r.exclAloc)+'</td>').join('')
+            +'</tr>'
+            // base de cálculo
+            +'<tr class="bg-amber-50 border-t-2 border-amber-200">'
+              +'<td class="px-4 py-3 font-bold text-amber-900">Base de Cálculo</td>'
+              +'<td class="px-3 py-3 text-right font-bold text-amber-800">'+brl(totalDespBruto-totalExcl)+'</td>'
+              +'<td class="px-3 py-3 text-right font-bold text-amber-800">'+brl((totalDespBruto-totalExcl)*mapaCusto.fatorDeducao)+'</td>'
+              +res.map(r=>'<td class="px-3 py-3 text-right font-bold" style="color:'+r.hex+'">'+brl(r.base)+'</td>').join('')
+            +'</tr>'
+            // custo diária
+            +'<tr class="border-t-2 border-slate-300 bg-white">'
+              +'<td class="px-4 py-3 font-bold text-slate-900 text-sm">✦ Custo Diária Atend. Ambulatorial</td>'
+              +'<td class="px-3 py-3 text-right text-slate-400">—</td>'
+              +'<td class="px-3 py-3 text-right text-slate-400">—</td>'
+              +res.map(r=>'<td class="px-3 py-3 text-right font-bold text-lg" style="color:'+r.hex+'">'+brl2(r.custoDiaria)+'</td>').join('')
+            +'</tr>'
+            // repasse SUS
+            +'<tr class="bg-slate-50">'
+              +'<td class="px-4 py-2.5 font-semibold text-slate-700">Repasse SUS/Diária (referência)</td>'
+              +'<td class="px-3 py-2.5 text-right text-slate-400">—</td>'
+              +'<td class="px-3 py-2.5 text-right text-slate-400">—</td>'
+              +res.map(r=>'<td class="px-3 py-2.5 text-right font-semibold text-slate-600">'+brl2(r.repasseSUS)+'</td>').join('')
+            +'</tr>'
+            // déficit
+            +'<tr class="bg-red-50">'
+              +'<td class="px-4 py-2.5 font-bold text-red-800">Déficit / Superávit por Diária</td>'
+              +'<td class="px-3 py-2.5 text-right text-slate-400">—</td>'
+              +'<td class="px-3 py-2.5 text-right text-slate-400">—</td>'
+              +res.map(r=>'<td class="px-3 py-2.5 text-right font-bold '+(r.deficit<0?'text-red-700':'text-emerald-700')+'">'+(r.deficit<0?'-':'+')+''+brl2(Math.abs(r.deficit))+'</td>').join('')
+            +'</tr>'
+          +'</tbody>'
+        +'</table>'
+      +'</div>'
+    +'</div>'
+  +'</div>'
+
+  // ── PANEL: LANÇAR DESPESAS
+  +'<div id="panel-cpd-despesas" class="'+(custoPDTab!=='despesas'?'hidden':'')+'">'
+    +'<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 flex gap-3">'
+      +'<svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      +'<p class="text-xs text-amber-800">Insira os valores do mês. Os campos são <strong>atualizados em tempo real</strong> — o resultado recalcula automaticamente ao digitar. Clique em <strong>Salvar e Calcular</strong> para confirmar.</p>'
+    +'</div>'
+    +despInputs
+    +'<button onclick="saveAndRecalc()" class="w-full mt-4 py-3.5 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 active:bg-blue-800 transition-colors text-sm shadow-lg">Salvar e Calcular</button>'
+  +'</div>'
+
+  // ── PANEL: EXCLUSÕES / CONFIGURAÇÃO
+  +'<div id="panel-cpd-exclusoes" class="'+(custoPDTab!=='exclusoes'?'hidden':'')+'">'
+    // Configuração do mês
+    +'<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5 mb-4">'
+      +'<p class="font-semibold text-slate-800 text-sm mb-4">Configuração — Competência e Programas</p>'
+      +'<div class="grid grid-cols-2 gap-3 mb-4">'
+        +'<div><label class="block text-xs font-semibold text-slate-600 mb-1">Mês</label>'
+          +'<input type="text" id="config-mes" value="'+mapaCusto.mes+'" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"></div>'
+        +'<div><label class="block text-xs font-semibold text-slate-600 mb-1">Ano</label>'
+          +'<input type="number" id="config-ano" value="'+mapaCusto.ano+'" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"></div>'
+      +'</div>'
+      +'<div class="mb-4"><label class="block text-xs font-semibold text-slate-600 mb-1">Fator de Dedução do Centro (%)</label>'
+        +'<input type="number" id="fator-deducao" value="'+(mapaCusto.fatorDeducao*100).toFixed(0)+'" min="1" max="100" step="1" '
+          +'class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">'
+        +'<p class="text-xs text-slate-400 mt-1">Proporção do custo total que é alocada ao centro (ex: 85% = coluna D = coluna C × 85%)</p>'
+      +'</div>'
+      +'<div class="space-y-3">'
+        +mapaCusto.programas.map(p=>'<div class="bg-slate-50 rounded-xl p-3">'
+          +'<div class="flex items-center gap-2 mb-2"><div class="w-2.5 h-2.5 rounded-full" style="background:'+p.hex+'"></div>'
+            +'<span class="font-semibold text-slate-800 text-sm">'+p.nome+' — '+p.descricao+'</span></div>'
+          +'<div class="grid grid-cols-3 gap-2">'
+            +'<div><label class="block text-xs text-slate-500 mb-1">Atendimentos</label>'
+              +'<input type="number" id="atend-'+p.id+'" value="'+p.atendimentos+'" min="0" '
+                +'class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></div>'
+            +'<div><label class="block text-xs text-slate-500 mb-1">% Rateio</label>'
+              +'<input type="number" id="pct-'+p.id+'" value="'+(p.pct*100).toFixed(0)+'" min="0" max="100" '
+                +'class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></div>'
+            +'<div><label class="block text-xs text-slate-500 mb-1">SUS Ref. (R$)</label>'
+              +'<input type="number" id="sus-'+p.id+'" value="'+p.repasseSUS.toFixed(2)+'" min="0" step="0.01" '
+                +'class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></div>'
+          +'</div>'
+        +'</div>').join('')
+      +'</div>'
+    +'</div>'
+    // Exclusões
+    +'<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5 mb-4">'
+      +'<p class="font-semibold text-slate-800 text-sm mb-1">Exclusões — Procedimentos Reembolsáveis</p>'
+      +'<p class="text-xs text-slate-500 mb-4">Valores a deduzir da base de cálculo (já embutidos no custo total mas faturados separadamente)</p>'
+      +'<div class="divide-y divide-slate-50">'+exclInputs+'</div>'
+    +'</div>'
+    +'<button onclick="saveAndRecalc()" class="w-full py-3.5 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 active:bg-blue-800 transition-colors text-sm shadow-lg">Salvar e Calcular</button>'
+  +'</div>';
+}
+
+function liveRecalc() {
+  // Reads inputs and updates the mapaCusto data without full re-render
+  mapaCusto.despesas.forEach(d => {
+    const el = document.getElementById('desp-'+d.id);
+    if(el) d.valor = parseFloat(el.value)||0;
+  });
+  mapaCusto.exclusoes.forEach(e => {
+    const el = document.getElementById('excl-'+e.id);
+    if(el) e.valor = parseFloat(el.value)||0;
+  });
+}
+
+// ── LINHAS DE CUIDADO ─────────────────────────────────────────
+function renderLinhas() {
+  return `
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+    ${linhas.map(l=>{
+      const lc = LC[l.nome]||{hex:'#94a3b8',bg:'bg-slate-100',text:'text-slate-600'};
+      const pctSUS = Math.round((l.sus/l.custoPD)*100);
+      return `<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5 hover:shadow-md transition-shadow cursor-pointer" onclick="nav('sus')">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${lc.hex}22">
+              <div class="w-3 h-3 rounded-full" style="background:${lc.hex}"></div>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800 text-sm">${l.nome}</p>
+              <p class="text-xs text-slate-500">${l.pac} pacientes · ${l.pd} pac.-dia</p>
+            </div>
+          </div>
+          <div class="w-10 h-10 flex-shrink-0">
+            <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#f1f5f9" stroke-width="4"/>
+              <circle cx="18" cy="18" r="15" fill="none" stroke="${lc.hex}" stroke-width="4"
+                stroke-dasharray="${(pctSUS/100)*94.2} 94.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <div class="bg-slate-50 rounded-xl p-2.5 text-center">
+            <p class="text-xs text-slate-500 leading-none mb-1">Custo/PD</p>
+            <p class="font-bold text-slate-800 text-sm">${brl(l.custoPD)}</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 text-center">
+            <p class="text-xs text-slate-500 leading-none mb-1">SUS/PD</p>
+            <p class="font-bold text-slate-800 text-sm">${brl(l.sus)}</p>
+          </div>
+          <div class="bg-red-50 rounded-xl p-2.5 text-center">
+            <p class="text-xs text-red-600 leading-none mb-1">Déficit/PD</p>
+            <p class="font-bold text-red-700 text-sm">-${brl(l.defPD)}</p>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs text-slate-500 mb-1">
+            <span>Cobertura SUS</span>
+            <span class="font-semibold">${pctSUS}%</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="h-2 rounded-full bar-fill" style="width:${pctSUS}%;background:${lc.hex}"></div>
+          </div>
+          <p class="text-xs text-red-600 font-semibold text-right mt-1">Déficit mensal: ${brl(l.defPD*l.pd)}</p>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <!-- Total deficit card -->
+  <div class="mt-5 bg-gradient-to-r from-red-600 to-orange-600 rounded-2xl p-5 text-white shadow-lg">
+    <p class="font-bold text-base mb-3">Déficit Institucional Total — Junho/2026</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      ${[
+        ['Pac.-dia no mês','2.480'],
+        ['Custo total real',brl(2480*565)],
+        ['Repasse total SUS',brl(2480*309)],
+        ['Déficit total',brl(2480*256)],
+      ].map(([l,v])=>`<div class="bg-white/20 rounded-xl p-3 text-center"><p class="text-red-100 text-xs">${l}</p><p class="font-bold text-lg mt-0.5">${v}</p></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── COMPARATIVO SUS ───────────────────────────────────────────
+function renderSUS() {
+  return `
+  <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 flex gap-3">
+    <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <p class="text-xs text-amber-800">Este comparativo utiliza <strong>dados fictícios para validação do modelo</strong>. Os valores reais devem ser inseridos conforme levantamento de custos e tabelas SUS vigentes.</p>
+  </div>
+
+  <!-- Chart -->
+  <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5 mb-5">
+    <p class="font-semibold text-slate-800 text-sm mb-0.5">Custo Real vs Repasse SUS — Por Linha de Cuidado</p>
+    <p class="text-xs text-slate-500 mb-4">Custo/Paciente-Dia · Barras sobrepostas</p>
+    <canvas id="chartSUSComp" height="130"></canvas>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-5">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b-2 border-slate-100 bg-slate-50">
+        <th class="text-left text-xs font-semibold text-slate-500 uppercase px-4 py-3">Linha de Cuidado</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Pac.-Dia</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Custo Real/PD</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Repasse SUS/PD</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Déficit/PD</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Cobertura</th>
+        <th class="text-right text-xs font-semibold text-slate-500 uppercase px-4 py-3">Déficit Mensal</th>
+      </tr></thead>
+      <tbody class="divide-y divide-slate-50">
+        ${linhas.map(l=>{
+          const lc=LC[l.nome]||{bg:'bg-slate-100',text:'text-slate-600'};
+          const cob=Math.round((l.sus/l.custoPD)*100);
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">${lcChip(l.nome)}</td>
+            <td class="px-4 py-3 text-right text-slate-600">${l.pd}</td>
+            <td class="px-4 py-3 text-right font-bold text-slate-800">${brl(l.custoPD)}</td>
+            <td class="px-4 py-3 text-right text-slate-600">${brl(l.sus)}</td>
+            <td class="px-4 py-3 text-right font-bold text-red-600">-${brl(l.defPD)}</td>
+            <td class="px-4 py-3 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <div class="w-16 bg-slate-100 rounded-full h-1.5">
+                  <div class="bg-blue-500 rounded-full h-1.5" style="width:${cob}%"></div>
+                </div>
+                <span class="text-xs font-semibold ${cob<60?'text-red-600':'text-amber-600'}">${cob}%</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-right font-bold text-red-700">-${brl(l.defPD*l.pd)}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+      <tfoot>
+        <tr class="border-t-2 border-slate-200 bg-red-50">
+          <td class="px-4 py-3 font-bold text-slate-800">TOTAL GERAL</td>
+          <td class="px-4 py-3 text-right font-bold text-slate-800">${linhas.reduce((s,l)=>s+l.pd,0)}</td>
+          <td class="px-4 py-3 text-right font-bold text-orange-600">R$ 565</td>
+          <td class="px-4 py-3 text-right font-bold text-slate-600">R$ 309</td>
+          <td class="px-4 py-3 text-right font-bold text-red-700">-R$ 256</td>
+          <td class="px-4 py-3 text-right font-bold text-red-700">54,7%</td>
+          <td class="px-4 py-3 text-right font-bold text-red-700">-${brl(linhas.reduce((s,l)=>s+(l.defPD*l.pd),0))}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Mobile cards SUS -->
+  <div class="md:hidden space-y-3 mb-5">
+    ${linhas.map(l=>{
+      const lc=LC[l.nome]||{hex:'#94a3b8'};
+      const cob=Math.round((l.sus/l.custoPD)*100);
+      return `<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-3">
+          ${lcChip(l.nome)}
+          <span class="text-xs font-semibold ${cob<60?'text-red-600':'text-amber-600'}">${cob}% coberto</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center mb-3">
+          <div class="bg-slate-50 rounded-xl p-2"><p class="text-xs text-slate-500">Custo/PD</p><p class="font-bold text-sm text-slate-800">${brl(l.custoPD)}</p></div>
+          <div class="bg-slate-50 rounded-xl p-2"><p class="text-xs text-slate-500">SUS/PD</p><p class="font-bold text-sm text-slate-800">${brl(l.sus)}</p></div>
+          <div class="bg-red-50 rounded-xl p-2"><p class="text-xs text-red-600">Déficit/PD</p><p class="font-bold text-sm text-red-700">-${brl(l.defPD)}</p></div>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 mb-1">
+          <div class="h-2 rounded-full" style="width:${cob}%;background:${lc.hex}"></div>
+        </div>
+        <p class="text-xs text-red-600 font-semibold text-right">Déficit mensal: -${brl(l.defPD*l.pd)}</p>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ── CHARTS ────────────────────────────────────────────────────
+function renderCharts(page) {
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+  if(page==='dashboard') {
+    const custos = [510,525,530,548,558,565];
+    const sus = [309,309,309,309,309,309];
+    activeCharts.custoSUS = new Chart(document.getElementById('chartCustoSUS'),{
+      type:'line', data:{labels:meses,datasets:[
+        {label:'Custo Real/PD',data:custos,borderColor:'#f97316',backgroundColor:'rgba(249,115,22,0.08)',borderWidth:2.5,pointRadius:4,fill:true,tension:0.4},
+        {label:'Repasse SUS/PD',data:sus,borderColor:'#64748b',borderWidth:2,borderDash:[6,4],pointRadius:0,fill:false}
+      ]},
+      options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{min:200,grid:{color:'#f1f5f9'},ticks:{font:{size:10},callback:v=>'R$'+v}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
+    });
+    activeCharts.comp = new Chart(document.getElementById('chartComp'),{
+      type:'doughnut', data:{labels:['Pessoal','Insumos','Infra','Serviços'],datasets:[{data:[46,28,15,11],backgroundColor:['#3b82f6','#8b5cf6','#f59e0b','#10b981'],borderWidth:0,hoverOffset:5}]},
+      options:{responsive:true,cutout:'70%',plugins:{legend:{display:false}}}
+    });
+  } else if(page==='custo_pd') {
+    if(document.getElementById('chartProgramas')) {
+      const res = calcular();
+      activeCharts.programas = new Chart(document.getElementById('chartProgramas'),{
+        type:'bar',
+        data:{
+          labels: res.map(r=>r.nome+' ('+r.atendimentos.toLocaleString('pt-BR')+' atend.)'),
+          datasets:[
+            {label:'Custo Calculado/Diária',data:res.map(r=>parseFloat(r.custoDiaria.toFixed(2))),backgroundColor:res.map(r=>r.hex+'cc'),borderRadius:6,borderSkipped:false},
+            {label:'Repasse SUS Referência',data:res.map(r=>r.repasseSUS),backgroundColor:'rgba(100,116,139,0.4)',borderRadius:6,borderSkipped:false}
+          ]
+        },
+        options:{
+          responsive:true,
+          plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+          scales:{
+            y:{grid:{color:'#f1f5f9'},ticks:{font:{size:10},callback:v=>'R$'+v.toFixed(0)}},
+            x:{grid:{display:false},ticks:{font:{size:10}}}
+          }
+        }
+      });
+    }
+  } else if(page==='sus') {
+    activeCharts.susComp = new Chart(document.getElementById('chartSUSComp'),{
+      type:'bar', data:{
+        labels:linhas.map(l=>l.nome),
+        datasets:[
+          {label:'Custo Real/PD',data:linhas.map(l=>l.custoPD),backgroundColor:'rgba(249,115,22,0.8)',borderRadius:4},
+          {label:'Repasse SUS/PD',data:linhas.map(l=>l.sus),backgroundColor:'rgba(100,116,139,0.5)',borderRadius:4}
+        ]
+      },
+      options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{grid:{color:'#f1f5f9'},ticks:{font:{size:10},callback:v=>'R$'+v}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
+    });
+  }
+}
+
+// ── MODALS ────────────────────────────────────────────────────
+function openModal(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  el.classList.add('modal-open');
+  document.body.style.overflow = 'hidden';
+
+  if(id==='modalDispensacao') {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('disp-data').value = '2026-06-12';
+    const sel = document.getElementById('disp-item');
+    sel.innerHTML = '<option value="">Selecione o item...</option>' +
+      estoque.map(i=>`<option value="${i.id}" data-custo="${i.custo}">${i.nome} (saldo: ${i.qty})</option>`).join('');
+    sel.onchange = calcCustoDisp;
+    document.getElementById('disp-qty').oninput = calcCustoDisp;
+  }
+  if(id==='modalEstoque') {
+    const sel = document.getElementById('est-item');
+    sel.innerHTML = '<option value="">Selecione...</option>' +
+      estoque.map(i=>`<option value="${i.id}">${i.nome}</option>`).join('');
+  }
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  el.classList.add('hidden');
+  el.classList.remove('modal-open');
+  document.body.style.overflow = '';
+}
+
+function calcCustoDisp() {
+  const sel = document.getElementById('disp-item');
+  const opt = sel.options[sel.selectedIndex];
+  const custo = parseFloat(opt?.dataset?.custo||0);
+  const qty = parseFloat(document.getElementById('disp-qty').value||0);
+  document.getElementById('disp-custo').value = (custo*qty).toFixed(2).replace('.',',');
+}
+
+function registrarDispensacao() {
+  const linha = document.getElementById('disp-linha').value;
+  const pac = document.getElementById('disp-pac').value.trim();
+  const itemSel = document.getElementById('disp-item');
+  const itemId = parseInt(itemSel.value);
+  const qty = parseFloat(document.getElementById('disp-qty').value);
+
+  if(!linha||!pac||!itemId||!qty) { alert('Preencha todos os campos obrigatórios.'); return; }
+
+  const item = estoque.find(i=>i.id===itemId);
+  if(!item) return;
+  if(qty > item.qty) { alert(`Saldo insuficiente! Disponível: ${item.qty} ${item.unit}`); return; }
+
+  item.qty -= qty;
+  const newId = dispensacoes.length + 1;
+  dispensacoes.unshift({
+    id: newId,
+    data: document.getElementById('disp-data').value,
+    paciente: pac.toUpperCase(),
+    linha,
+    item: item.nome,
+    qty,
+    custo: parseFloat((item.custo*qty).toFixed(2))
+  });
+
+  closeModal('modalDispensacao');
+  showToast('Dispensação registrada com sucesso!');
+  if(currentPage==='dispensacao') { nav('dispensacao'); }
+}
+
+function registrarEntrada() {
+  const itemId = parseInt(document.getElementById('est-item').value);
+  const qty = parseInt(document.getElementById('est-qty').value);
+  const custo = parseFloat(document.getElementById('est-custo').value);
+  if(!itemId||!qty) { alert('Preencha item e quantidade.'); return; }
+
+  const item = estoque.find(i=>i.id===itemId);
+  if(!item) return;
+  item.qty += qty;
+  if(custo>0) item.custo = custo;
+
+  closeModal('modalEstoque');
+  showToast(`Entrada registrada! Novo saldo: ${item.qty} ${item.unit}`);
+  if(currentPage==='estoque') { nav('estoque'); }
+  else if(currentPage==='dashboard') { nav('dashboard'); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(()=>t.classList.add('hidden'), 3000);
+}
+
+// ── MOBILE MENU ───────────────────────────────────────────────
+function openMobileMenu() {
+  document.getElementById('mobileSidebar').classList.add('menu-open');
+  document.getElementById('mobileOverlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileMenu() {
+  document.getElementById('mobileSidebar').classList.remove('menu-open');
+  document.getElementById('mobileOverlay').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+window.addEventListener('load', () => nav('dashboard'));
+</script>
+</body>
+</html>
